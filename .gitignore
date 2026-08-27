@@ -1,0 +1,6 @@
+build/
+sysmon_log.csv
+sample_sysmon_log.csv
+.vs/
+*.user
+*.suo
