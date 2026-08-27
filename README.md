@@ -43,37 +43,56 @@ The frontend is a purely client-side React application that runs locally.
 
 ### Prerequisites
 - **Backend**: Windows OS, CMake (3.10+).
-- **C++ Compiler**: You must have the MSVC C++ compiler installed. See the section below if you don't have this.
+- **C++ Compiler**: You must have a C++ compiler installed (MSVC or MinGW). See the section below if you don't have one.
 - **Frontend**: Node.js and npm.
 
-### How to Install C++ Build Tools (If you don't have them)
-If you see errors like `CMAKE_C_COMPILER not set` or you don't have the "x64 Native Tools Command Prompt", you need to install the Microsoft C++ build environment:
+### How to Install a C++ Compiler (If you don't have one)
+
+If you don't have a C++ compiler installed, you can choose between two methods:
+
+#### Option A: MSVC Build Tools (Standard, ~6 GB)
 1. Download the [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/).
-2. Run the installer.
-3. Check the box for **"Desktop development with C++"**.
-4. Click **Install** (it may take a few minutes to download).
-5. Once installed, open your Windows Start Menu, search for **"x64 Native Tools Command Prompt for VS"**, and open it. Use this special command prompt to run the build commands below.
+2. Run the installer and select **"Desktop development with C++"**.
+3. Use the **"x64 Native Tools Command Prompt for VS"** to run your CMake commands.
+
+#### Option B: MSYS2 / MinGW (Lightweight Alternative, ~300 MB)
+If MSVC is too large, you can use MinGW via MSYS2:
+1. Open PowerShell and install MSYS2 using Windows Package Manager:
+   ```powershell
+   winget install MSYS2.MSYS2
+   ```
+2. Open the newly installed **"MSYS2 UCRT64"** terminal from your Start Menu.
+3. Install the GCC compiler and CMake inside MSYS2 by running:
+   ```bash
+   pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake make
+   ```
+4. Use this MSYS2 terminal to build the project using `cmake -G "MinGW Makefiles" ..` instead.
 
 ### Building and Running the Backend
 
-1. Open the **x64 Native Tools Command Prompt for VS** (run as Administrator if you want to use the ETW Tracer).
+1. Open your compiler's command prompt (**x64 Native Tools** for Option A, or **MSYS2 UCRT64** for Option B). Run as Administrator if you want to use the ETW Tracer.
 2. Navigate to the project root and build with CMake:
-   ```cmd
+   ```bash
    mkdir build
    cd build
+   # If using MSVC:
    cmake ..
    cmake --build . --config Release
+   
+   # If using MinGW (Option B):
+   cmake -G "MinGW Makefiles" ..
+   cmake --build .
    ```
 3. Run the tool. To enable live connection with the frontend, output the log to the frontend's public directory:
    
    **Standard PDH Monitor:**
-   ```cmd
-   build\Release\SysmonPerf.exe > frontend\public\sysmon_log.csv
+   ```bash
+   SysmonPerf.exe > ..\frontend\public\sysmon_log.csv
    ```
    
    **ETW Kernel Tracer (Requires Administrator):**
-   ```cmd
-   build\Release\EtwTracer.exe
+   ```bash
+   EtwTracer.exe
    ```
 
 ### Running the Frontend Dashboard
@@ -94,9 +113,9 @@ If you see errors like `CMAKE_C_COMPILER not set` or you don't have the "x64 Nat
 This project includes a companion `LeakSimulator` executable designed to intentionally leak memory, which is perfect for testing the anomaly detection engine.
 
 1. Build the project as described above.
-2. Run `build\Release\LeakSimulator.exe`. It will print its PID to the console.
+2. Run `LeakSimulator.exe`. It will print its PID to the console.
 3. In a separate terminal, start the monitor targeting that PID:
-   ```cmd
-   build\Release\SysmonPerf.exe --target-pid <LeakSimulator_PID>
+   ```bash
+   SysmonPerf.exe --target-pid <LeakSimulator_PID>
    ```
 4. Observe as the C++ tool detects the monotonic memory growth and flags the leak, and watch the visual representation in the React dashboard!
