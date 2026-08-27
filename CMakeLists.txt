@@ -27,3 +27,14 @@ target_link_libraries(SysmonPerf pdh)
 
 # Optional LeakSimulator executable
 add_executable(LeakSimulator src/LeakSimulator/main.cpp)
+
+# ETW Tracer executable
+set(ETW_SOURCES
+    src/EtwTracerMain.cpp
+    src/ETW/EtwController.cpp
+    src/ETW/EtwConsumer.cpp
+    src/SecurityHelper.cpp
+    src/AnomalyDetector.cpp
+)
+add_executable(EtwTracer ${ETW_SOURCES})
+target_link_libraries(EtwTracer advapi32 tdh)
